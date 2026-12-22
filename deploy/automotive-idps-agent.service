@@ -1,0 +1,52 @@
+# SPDX-License-Identifier: LicenseRef-norxs-RI-1.0
+# (c) 2026 norxs Technology LLC. All rights reserved.
+#
+# Arguments of the agent in /etc/default/automotive-idps-agent, for example:
+#   IDPS_ARGS=--priority 50 eth0
+#   IDPS_ARGS=--inline eth1 eth0
+
+[Unit]
+Description=SOME/IP intrusion detection and prevention
+After=network-pre.target
+Before=network.target
+# Try again without a limit: the interface may appear late.
+StartLimitIntervalSec=0
+
+[Service]
+EnvironmentFile=/etc/default/automotive-idps-agent
+ExecStart=/usr/bin/automotive-idps-agent $IDPS_ARGS
+Restart=always
+RestartSec=100ms
+
+# A user of its own with the two capabilities that the start needs. The agent gives
+# them up before it reads the first frame.
+DynamicUser=yes
+AmbientCapabilities=CAP_NET_RAW CAP_SYS_NICE
+CapabilityBoundingSet=CAP_NET_RAW CAP_SYS_NICE
+NoNewPrivileges=yes
+RestrictAddressFamilies=AF_PACKET
+
+ProtectSystem=strict
+ProtectHome=yes
+ProtectProc=invisible
+ProcSubset=pid
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectControlGroups=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+RestrictNamespaces=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+UMask=0077
+LimitCORE=0
+
+[Install]
+WantedBy=multi-user.target

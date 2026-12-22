@@ -1,0 +1,266 @@
+# SPDX-License-Identifier: LicenseRef-norxs-RI-1.0
+# (c) 2026 norxs Technology LLC. All rights reserved.
+
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+env:
+  CMAKE_BUILD_PARALLEL_LEVEL: 4
+
+jobs:
+  build-and-test:
+    name: Build and Test (${{ matrix.compiler }}, ASan + UBSan)
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - compiler: gcc
+            cxx: g++-13
+          - compiler: clang
+            cxx: clang++-18
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends cmake ninja-build g++-13 clang-18 libgtest-dev
+
+      - name: Build
+        env:
+          CXX: ${{ matrix.cxx }}
+        run: |
+          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DIDPS_ENABLE_SANITIZERS=ON
+          cmake --build build
+
+      - name: Test
+        run: ctest --test-dir build --output-on-failure --timeout 60
+
+  integration:
+    name: Agent on Real Interfaces (network namespaces)
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends cmake ninja-build g++-13 iproute2 procps
+
+      - name: Build
+        env:
+          CXX: g++-13
+        run: |
+          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF -DCMAKE_INSTALL_PREFIX=/usr
+          cmake --build build
+
+      - name: In-line and monitoring mode
+        run: sudo python3 tests/integration/test_agent.py build/automotive-idps-agent
+
+      - name: Same test with sanitizers
+        run: |
+          cmake -B build-san -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DBUILD_TESTING=OFF -DIDPS_ENABLE_SANITIZERS=ON
+          cmake --build build-san
+          sudo ASAN_OPTIONS=detect_leaks=0 python3 tests/integration/test_agent.py build-san/automotive-idps-agent
+
+      - name: Service unit
+        run: |
+          sudo cmake --install build
+          echo 'IDPS_ARGS=--priority 50 lo' | sudo tee /etc/default/automotive-idps-agent
+          sudo systemctl daemon-reload
+          systemd-analyze verify /lib/systemd/system/automotive-idps-agent.service
+          sudo systemctl start automotive-idps-agent
+          sleep 2
+          systemctl is-active automotive-idps-agent || { journalctl -u automotive-idps-agent; exit 1; }
+          pid=$(systemctl show -p MainPID --value automotive-idps-agent)
+          sudo grep -E '^(Uid|CapEff|NoNewPrivs|Seccomp):' /proc/$pid/status
+          test "$(sudo awk '/^CapEff/ { print $2 }' /proc/$pid/status)" = 0000000000000000
+          test "$(sudo awk '/^Uid/ { print $2 }' /proc/$pid/status)" != 0
+          sudo systemctl stop automotive-idps-agent
+          journalctl -u automotive-idps-agent --no-pager | tail -5
+          systemd-analyze security --no-pager --threshold=20 automotive-idps-agent | tail -1
+
+  coverage:
+    name: Coverage (lines 95 %, branches 90 %)
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends cmake ninja-build g++-13 gcovr libgtest-dev
+
+      - name: Build and test with coverage
+        env:
+          CXX: g++-13
+        run: |
+          cmake -B build-cov -G Ninja -DCMAKE_BUILD_TYPE=Debug -DIDPS_ENABLE_COVERAGE=ON
+          cmake --build build-cov
+          ctest --test-dir build-cov --output-on-failure --timeout 60
+
+      # The limits apply to the code that the unit tests can run. Sockets and main loop
+      # are covered by the integration test.
+      - name: Report and limits
+        run: |
+          gcovr --root . \
+            --filter 'src/(ActionEngine|E2eProfile4|EthernetDecoder|FrameInspector|RuleEngine|RxRing|SomeIpDissector)\.cpp' \
+            --gcov-executable gcov-13 \
+            --exclude-unreachable-branches \
+            --print-summary \
+            --html-details build-cov/coverage.html \
+            --fail-under-line 95 \
+            --fail-under-branch 90 \
+            build-cov
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-report
+          path: build-cov/coverage*
+          retention-days: 30
+
+  fuzzing:
+    name: Fuzzing (libFuzzer, 120 s)
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends cmake ninja-build clang-18 libclang-rt-18-dev
+
+      - name: Fuzz the path from the frame to the verdict
+        env:
+          CXX: clang++-18
+        run: |
+          cmake -B build-fuzz -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DBUILD_TESTING=OFF \
+            -DIDPS_ENABLE_SANITIZERS=ON -DIDPS_ENABLE_FUZZING=ON
+          cmake --build build-fuzz --target fuzz_inspector
+          mkdir -p corpus
+          ./build-fuzz/fuzz_inspector -max_total_time=120 -max_len=512 -print_final_stats=1 corpus
+
+  target-build:
+    name: Target Build (Cortex-A53)
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install cross compiler
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends cmake ninja-build g++-aarch64-linux-gnu file
+
+      - name: Build
+        run: |
+          cmake -B build -G Ninja \
+            -DCMAKE_TOOLCHAIN_FILE=cmake/Toolchain-aarch64-linux-gnu.cmake \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_CXX_FLAGS=-fstack-usage \
+            -DBUILD_TESTING=OFF
+          cmake --build build
+          file build/automotive-idps-agent | grep aarch64
+          aarch64-linux-gnu-size build/automotive-idps-agent
+
+      - name: Stack frames of at most 512 bytes
+        run: |
+          files=$(find build -name '*.su')
+          test -n "$files"
+          cat $files | sort -t "$(printf '\t')" -k2,2 -rn | head -10
+          cat $files | awk -F'\t' '$2 > 512 { print; bad = 1 } END { exit bad }'
+
+  static-analysis:
+    name: Static Analysis (clang-tidy, cppcheck)
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends cmake ninja-build g++ clang-tidy-18 cppcheck
+
+      - name: clang-tidy
+        run: |
+          cmake -B build -G Ninja -DBUILD_TESTING=OFF
+          for file in src/*.cpp; do
+            clang-tidy-18 --quiet -p build "$file"
+          done
+
+      - name: cppcheck
+        run: |
+          cppcheck \
+            --enable=all \
+            --std=c++14 \
+            --language=c++ \
+            --suppress=missingIncludeSystem \
+            --suppress=unusedFunction \
+            --suppress=checkersReport \
+            --error-exitcode=1 \
+            --inline-suppr \
+            -I include \
+            src
+
+  supply-chain:
+    name: Pattern Scan and Supply Chain
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: No heap, exceptions or dynamic containers
+        run: |
+          bad=0
+          for f in src/*.cpp include/*.hpp; do
+            if gcc -fpreprocessed -dD -E -P -x c++ "$f" 2>/dev/null |
+                 grep -nE '\b(new|malloc|calloc|realloc|free|throw|try|catch)\b|std::(vector|string|map|list|function|unique_ptr|shared_ptr|mutex|thread)\b'; then
+              echo "forbidden construct: $f"; bad=1
+            fi
+          done
+          exit $bad
+
+      - name: File headers
+        run: |
+          bad=0
+          for f in $(git ls-files '*.cpp' '*.hpp'); do
+            for tag in 'SPDX-License-Identifier: LicenseRef-norxs-RI-1.0' '@file' '@brief' '@project' '@standards' 'norxs Technology LLC'; do
+              grep -q "$tag" "$f" || { echo "missing $tag: $f"; bad=1; }
+            done
+          done
+          exit $bad
+
+      - name: Bill of materials matches the source tree
+        run: python3 tools/generate_sbom.py --check
+
+      - name: Actions are pinned to a commit
+        run: |
+          if grep -rnE '^\s*(- )?uses:' .github/workflows | grep -vE '@[0-9a-f]{40}( |$)'; then exit 1; fi
+
+  dependency-review:
+    name: Dependency Review
+    runs-on: ubuntu-24.04
+    if: github.event_name == 'pull_request'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Dependency review
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: low

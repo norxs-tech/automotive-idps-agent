@@ -1,0 +1,139 @@
+norxs Reference Implementation License v1.0
+
+Copyright (c) 2026 norxs Technology LLC. All rights reserved.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+DEFINITIONS
+
+"License" means this norxs Reference Implementation License v1.0.
+
+"Software" means the automotive-idps-agent source code and associated
+documentation files published by norxs Technology LLC at
+https://github.com/norxs-tech/automotive-idps-agent, comprising a
+zero-allocation SOME/IP and TSN Intrusion Detection and Prevention System
+(IDPS) for NXP S32G Zonal Architectures, including the SomeIpDissector,
+EvPowertrainPolicy, RuleEngine, ActionEngine, E2EProtection, PacketCapture,
+and IdpsAgent modules, together with all associated safety and cybersecurity
+documentation (HARA, TARA, architecture notes), build infrastructure, and
+test suites contained in this repository.
+
+"Licensor" means norxs Technology LLC.
+
+"You" means the individual or legal entity exercising the rights granted
+under this License.
+
+"Commercial Use" means any use of the Software, in whole or in part, directly
+or indirectly, for commercial advantage or monetary compensation, including
+but not limited to: integration into a commercial product or service,
+use in a production vehicle programme, use in a product sold or licensed
+to third parties, or use in delivering paid consulting or engineering services.
+
+"Non-Commercial Use" means use solely for personal study, academic research,
+non-commercial open-source projects, or evaluation purposes, with no
+commercial advantage or monetary compensation of any kind.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+GRANT OF RIGHTS — NON-COMMERCIAL USE
+
+Subject to the terms and conditions of this License, the Licensor hereby
+grants You a worldwide, royalty-free, non-exclusive, non-transferable license
+to:
+
+  1. reproduce and use the Software for Non-Commercial Use only;
+  2. modify the Software for Non-Commercial Use only;
+  3. distribute verbatim copies of the Software, provided that this License
+     and all copyright notices are retained in full; and
+  4. publish research, articles, or educational materials that reference or
+     describe the Software, provided that the Licensor is credited as the
+     original author.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+RESTRICTIONS
+
+The following are expressly prohibited without a separate written Commercial
+License Agreement executed with norxs Technology LLC:
+
+  1. Commercial Use of the Software or any Derivative Work thereof;
+  2. integration of the Software, in whole or in part, into any product
+     intended for sale, lease, or commercial distribution;
+  3. use of the Software in any vehicle programme, production system, or
+     safety-critical deployment;
+  4. sub-licensing, selling, or otherwise transferring rights to the Software
+     to any third party;
+  5. removing, obscuring, or altering any copyright notice, trademark, or
+     attribution statement contained in the Software or its documentation;
+  6. representing the Software or any Derivative Work as your own original
+     work without clearly crediting norxs Technology LLC.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+SAFETY-CRITICAL SYSTEMS WARNING
+
+THE SOFTWARE IS PROVIDED AS A REFERENCE IMPLEMENTATION FOR EDUCATIONAL AND
+EVALUATION PURPOSES. IT HAS NOT BEEN CERTIFIED UNDER ISO 26262, IEC 61508,
+OR ANY OTHER FUNCTIONAL SAFETY STANDARD FOR USE IN A PRODUCTION VEHICLE OR
+SAFETY-CRITICAL SYSTEM.
+
+USE OF THIS SOFTWARE IN ANY SAFETY-CRITICAL APPLICATION WITHOUT A FULL
+CERTIFICATION AUDIT, SAFETY CASE, AND WRITTEN COMMERCIAL LICENSE AGREEMENT
+FROM NORXS TECHNOLOGY LLC IS STRICTLY PROHIBITED AND DONE ENTIRELY AT YOUR
+OWN RISK.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+DISCLAIMER OF WARRANTIES
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE, TITLE, AND NON-INFRINGEMENT. THE LICENSOR
+DOES NOT WARRANT THAT THE SOFTWARE WILL MEET YOUR REQUIREMENTS, OPERATE
+WITHOUT INTERRUPTION, OR BE ERROR-FREE.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+LIMITATION OF LIABILITY
+
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, IN NO EVENT SHALL THE
+LICENSOR BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY,
+OR CONSEQUENTIAL DAMAGES (INCLUDING BUT NOT LIMITED TO PROCUREMENT OF
+SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; BUSINESS
+INTERRUPTION; PERSONAL INJURY; OR PROPERTY DAMAGE) ARISING OUT OF OR IN
+CONNECTION WITH THE USE OR INABILITY TO USE THE SOFTWARE, HOWEVER CAUSED AND
+ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE), EVEN IF THE LICENSOR HAS BEEN ADVISED OF THE
+POSSIBILITY OF SUCH DAMAGE.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+COMMERCIAL LICENSING
+
+For Commercial Use, production vehicle programmes, ASIL-D certified
+deployments, or ISO/SAE 21434 cybersecurity programmes, a separate
+Commercial License Agreement is required. norxs Technology LLC offers:
+
+  • Full production source rights for ASIL-D deployment
+  • ISO 26262 safety evidence package (FMEA, FTA, DFA, HARA)
+  • UN R155 / ISO 21434 cybersecurity artifact package
+  • ASPICE process documentation
+  • Long-term engineering support and maintenance
+
+Contact:
+  norxs Technology LLC
+  https://norxs.com
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+GOVERNING LAW
+
+This License shall be governed by and construed in accordance with the laws
+of the State of Wyoming, United States, without regard to its conflict of
+law provisions. Any dispute arising under this License shall be subject to
+the exclusive jurisdiction of the courts located in Sheridan County, Wyoming.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+norxs Technology LLC — Safety Engineering, Built from the Ground Up.
+(c) 2026 norxs Technology LLC. All rights reserved.

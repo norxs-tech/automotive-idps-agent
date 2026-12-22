@@ -1,0 +1,46 @@
+norxs automotive-idps-agent
+Copyright (c) 2026 norxs Technology LLC. All rights reserved.
+
+This product is licensed under the norxs Reference Implementation License v1.0
+(SPDX: LicenseRef-norxs-RI-1.0). See the LICENSE file.
+
+================================================================================
+THIRD-PARTY COMPONENTS
+================================================================================
+
+The shipped runtime (idps_core, idps_agent, automotive-idps-agent daemon)
+contains NO third-party source code. It depends only on:
+
+  - The C++14 standard library — provided by
+    the platform toolchain (GNU libstdc++, GPL-3.0-with-GCC-exception, or
+    LLVM libc++, Apache-2.0 WITH LLVM-exception). Linked, not distributed.
+  - The C library and the packet sockets of Linux (AF_PACKET) — provided by the
+    target platform (e.g. glibc, LGPL-2.1-or-later). Linked, not distributed.
+
+--------------------------------------------------------------------------------
+BUILD-TIME / TEST-ONLY DEPENDENCIES (not distributed with the runtime)
+--------------------------------------------------------------------------------
+
+  GoogleTest (googletest)
+    License : BSD-3-Clause
+    Use     : Unit test framework (tests/*_test.cpp). Linked into the test
+              executable only, not into the agent.
+    Source  : https://github.com/google/googletest
+
+  LLVM libFuzzer
+    License : Apache-2.0 WITH LLVM-exception
+    Use     : Driver of the fuzz target (tests/fuzz_inspector.cpp).
+              Compiler-provided; test-only.
+    Source  : https://llvm.org/docs/LibFuzzer.html
+
+  CMake, Ninja, GCC / Clang, cppcheck, clang-tidy, gcovr
+    Use     : Build, static analysis, and coverage tooling. None of these tools
+              contribute code to the shipped artifacts.
+
+--------------------------------------------------------------------------------
+
+A machine-readable Software Bill of Materials (SBOM) in SPDX 2.3 format is
+maintained at: sbom/automotive-idps-agent.spdx.json
+
+For open source license inquiries (OpenChain ISO/IEC 5230):
+  contact@norxs.com · https://www.norxs.com
