@@ -1,4 +1,4 @@
-# NIST Cybersecurity Framework 2.0 — norxs automotive-idps-agent
+# NIST Cybersecurity Framework 2.0: norxs automotive-idps-agent
 
 **Revision:** 2.0.0
 **Date:** 2026-12-22
@@ -32,6 +32,4 @@ Cybersecurity Framework 2.0. It is a self-assessment, not a certification.
 Monitoring of a vehicle fleet, evaluation of incidents and communication with authorities
 belong to the cybersecurity management system of the manufacturer.
 
----
-
-*(c) 2026 norxs Technology LLC. All rights reserved.*
+(c) 2026 norxs Technology LLC

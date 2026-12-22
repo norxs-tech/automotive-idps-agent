@@ -13,12 +13,11 @@ A reference implementation by [norxs Technology LLC](https://www.norxs.com/).
 | **Target** | Linux on a Cortex-A53, for example the NXP S32G |
 | **Designed for** | ISO/SAE 21434, UN R155 |
 | **Compliance** | [ISO/IEC 5230 and ISO/IEC 18974](docs/OPENCHAIN_COMPLIANCE.md) · [NIST CSF 2.0](docs/NIST_CSF_Mapping.md) |
+| **Part of** | [Zonal E/E reference stack](https://www.norxs.com/capability/zonal#automotive-idps-agent), www.norxs.com |
 | **Bill of materials** | [SPDX 2.3](sbom/automotive-idps-agent.spdx.json) |
 | **License** | [norxs Reference Implementation License v1.0](LICENSE) |
 
----
-
-## What This Is
+## Overview
 
 A C++14 reference implementation of an intrusion detection and prevention system for the
 Ethernet network of a vehicle. It is a Linux service, meant for the application cores of a
@@ -32,56 +31,32 @@ policy: who may use a method, how often, and with which end-to-end protection.
 
 The part that decides about a frame, from the Ethernet header to the verdict, uses no
 function of the operating system. It can be tested on any host and used without this
-service, see [Integration of the Inspector](#integration-of-the-inspector).
+service, see [Integration](#integration).
 
-It shows how we build this kind of software. It is not a production release; what an
-integrator has to add is listed under [Status and Limitations](#status-and-limitations).
+What an integrator has to add for use in a product is
+listed under [Status and limitations](#status-and-limitations).
 
----
+![Structure of the agent: capture, decoder, dissector, rule engine, action engine and transmitter](docs/img/structure.svg)
 
-## System Architecture
+## Verification
 
-```
-   interface A                                                   interface B
-        │  ▲                                                        ▲  │
-┌───────▼──┼────────────────────────────────────────────────────────┼──▼───────┐
-│ PacketCapture · RxRing          IdpsAgent                 FrameTransmitter   │
-│ AF_PACKET, TPACKET_V3        main loop, poll()          in-line mode only    │
-├──────────┬────────────────────────────────────────────────────────▲──────────┤
-│          │ frame                                          accepted │         │
-│   ┌──────▼──────────┐   ┌─────────────────┐   ┌────────────────────┴──────┐  │
-│   │ EthernetDecoder │──►│ SomeIpDissector │──►│ RuleEngine                │  │
-│   │ VLAN, IPv4,     │   │ every message   │   │ sender · E2E Profile 4 ·  │  │
-│   │ IPv6, UDP, TCP  │   │ of a datagram   │   │ rate · service discovery  │  │
-│   └─────────────────┘   └─────────────────┘   └───────┬───────────▲───────┘  │
-│                                                       │ violation │          │
-│                                        ┌──────────────▼──┐  ┌─────┴───────┐  │
-│                                        │ ActionEngine    │  │ Policy      │  │
-│                                        │ records, log    │  │ constants   │  │
-│   FrameInspector                       └─────────────────┘  └─────────────┘  │
-└──────────────────────────────────────────────────────────────────────────────┘
-```
+| Check | Result |
+|-------|--------|
+| Unit tests (GoogleTest, ASan and UBSan, GCC and Clang) | **60 of 60 passed** |
+| Coverage of the modules that run without a socket | **99.8 % lines / 100 % functions / 98.1 % branches** (gcovr) |
+| Mutation check: deliberate errors in the seven tested modules | 77 of 79 found by the tests; the other two change a counter only after 2³² events |
+| E2E Profile 4 | example values of the AUTOSAR specification R22-11 and the check value of the CRC |
+| Agent on virtual interfaces in three network namespaces, both modes, with and without sanitizers | runs in CI |
+| Fuzzing from the Ethernet header to the verdict (libFuzzer) | 120 s with every push |
+| cppcheck (`--enable=all`), clang-tidy, CodeQL | 0 findings |
+| Cortex-A53 build | largest stack frame 400 bytes, limit 512 bytes |
+| Pattern scan: exceptions, heap allocation, dynamic containers, mutexes | 0 occurrences |
 
----
+The time for one frame depends on processor, clock and compiler. `idps_benchmark` measures
+it on your target, from the Ethernet header to the verdict; the repository gives no figure
+for a target that has not been measured.
 
-## Module Inventory
-
-| Module | Purpose |
-|--------|---------|
-| **EthernetDecoder** | Finds UDP and TCP ports behind up to two VLAN tags, IPv4 options and IPv6 extension headers. Compares every length field with the bytes that are there |
-| **SomeIpDissector** | Reads the 16-byte SOME/IP header and checks protocol version, message type and length |
-| **E2eProfile4** | AUTOSAR E2E Profile 4: length, 16-bit counter, data ID and CRC-32P4 |
-| **EvPowertrainPolicy** | Example policy for the powertrain zone of an electric vehicle, as constants of the program |
-| **RuleEngine** | Compares a message with the policy |
-| **ActionEngine** | One record per kind of violation with first and last time and count; log messages with a limited rate |
-| **FrameInspector** | Connects the modules above: frame in, verdict out |
-| **RxRing · PacketCapture** | Receive ring of the kernel (TPACKET_V3) and its socket |
-| **FrameTransmitter · InterfaceIndex** | Transmission of accepted frames in in-line mode, including the VLAN tag that the network interface has removed |
-| **IdpsAgent · main** | Main loop, command line, release of the privileges |
-
----
-
-## What Is a Violation
+## Violations
 
 | Reason | Meaning |
 |--------|---------|
@@ -108,29 +83,22 @@ Service discovery is limited to 500 messages per second. SOME/IP is expected on 
 [`include/EvPowertrainPolicy.hpp`](include/EvPowertrainPolicy.hpp); a vehicle project
 replaces them.
 
----
+## Modules
 
-## Verification
+| Module | Purpose |
+|--------|---------|
+| **EthernetDecoder** | Finds UDP and TCP ports behind up to two VLAN tags, IPv4 options and IPv6 extension headers. Compares every length field with the bytes that are there |
+| **SomeIpDissector** | Reads the 16-byte SOME/IP header and checks protocol version, message type and length |
+| **E2eProfile4** | AUTOSAR E2E Profile 4: length, 16-bit counter, data ID and CRC-32P4 |
+| **EvPowertrainPolicy** | Example policy for the powertrain zone of an electric vehicle, as constants of the program |
+| **RuleEngine** | Compares a message with the policy |
+| **ActionEngine** | One record per kind of violation with first and last time and count; log messages with a limited rate |
+| **FrameInspector** | Connects the modules above: frame in, verdict out |
+| **RxRing · PacketCapture** | Receive ring of the kernel (TPACKET_V3) and its socket |
+| **FrameTransmitter · InterfaceIndex** | Transmission of accepted frames in in-line mode, including the VLAN tag that the network interface has removed |
+| **IdpsAgent · main** | Main loop, command line, release of the privileges |
 
-| Check | Result |
-|-------|--------|
-| Unit tests (GoogleTest, ASan and UBSan, GCC and Clang) | **60 of 60 passed** |
-| Coverage of the modules that run without a socket | **99.8 % lines / 100 % functions / 98.1 % branches** (gcovr) |
-| Mutation check: deliberate errors in the seven tested modules | 77 of 79 found by the tests; the other two change a counter only after 2³² events |
-| E2E Profile 4 | example values of the AUTOSAR specification R22-11 and the check value of the CRC |
-| Agent on virtual interfaces in three network namespaces, both modes, with and without sanitizers | runs in CI |
-| Fuzzing from the Ethernet header to the verdict (libFuzzer) | 120 s with every push |
-| cppcheck (`--enable=all`), clang-tidy, CodeQL | 0 findings |
-| Cortex-A53 build | largest stack frame 400 bytes, limit 512 bytes |
-| Pattern scan: exceptions, heap allocation, dynamic containers, mutexes | 0 occurrences |
-
-The time for one frame depends on processor, clock and compiler. `idps_benchmark` measures
-it on your target, from the Ethernet header to the verdict; the repository gives no figure
-for a target that has not been measured.
-
----
-
-## Status and Limitations
+## Status and limitations
 
 - **Policy.** Identifiers, addresses and limits are examples. The policy belongs to the
   communication design of the vehicle and is compiled into the program.
@@ -160,9 +128,7 @@ for a target that has not been measured.
   The analyses in `docs/` cover the example; they do not replace the analyses of a vehicle
   project. There is no safety case and no certification for this code.
 
----
-
-## Build Instructions
+## Build and test
 
 Requirements: Linux, CMake 3.20 or later, a C++14 compiler (CI uses GCC 13 and Clang 18),
 GoogleTest for the tests.
@@ -195,8 +161,6 @@ Test on virtual interfaces, as root and with iproute2:
 sudo python3 tests/integration/test_agent.py build/automotive-idps-agent
 ```
 
----
-
 ## Operation
 
 ```
@@ -226,9 +190,7 @@ Log of a violation, the first one and the summary one second later:
 [IDPS] UNAUTHORISED_CALLER service=0x1001 method=0x002A client=0x0099 source=192.0.2.99 count=412
 ```
 
----
-
-## Integration of the Inspector
+## Integration
 
 A gateway with its own network driver, for example on a Cortex-M7, uses the library
 `idps_core` without the Linux part:
@@ -246,74 +208,46 @@ if (inspector.inspect(frame, length, lengthOnTheWire, NowMs()))
 inspector.tickSecond();
 ```
 
----
+## Documentation
 
-## Repository Structure
+| Document | Content |
+|---|---|
+| [Architecture](docs/architecture.md) | Structure, decisions, memory, integration |
+| [Threat analysis](docs/TARA_EV_Powertrain.md) | ISO/SAE 21434, clause 15 |
+| [Hazard analysis](docs/HARA_EV_Powertrain.md) | ISO 26262-3 |
+| [ISO/IEC 5230, ISO/IEC 18974](docs/OPENCHAIN_COMPLIANCE.md) | License compliance and security assurance |
+| [NIST CSF 2.0](docs/NIST_CSF_Mapping.md) | Mapping to the framework |
+| [Changelog](CHANGELOG.md) | Changes of every version |
 
+## Releases
+
+Every release is built by GitHub Actions from a tagged commit whose checks have passed. It
+contains the source archive, the bill of materials, SHA-256 checksums and a signed attestation
+of its origin. To check a download:
+
+```bash
+sha256sum --check SHA256SUMS
+gh attestation verify automotive-idps-agent-2.0.0.tar.gz --repo norxs-tech/automotive-idps-agent
 ```
-automotive-idps-agent/
-├── include/ · src/          Modules of the table above
-├── tests/                   60 test cases in 7 files, fuzz target, benchmark
-│   └── integration/         Test of the agent on virtual interfaces
-├── deploy/                  Unit for systemd
-├── docs/
-│   ├── architecture.md      Structure, decisions, memory, integration
-│   ├── TARA_EV_Powertrain.md  Threat analysis (ISO/SAE 21434, clause 15)
-│   ├── HARA_EV_Powertrain.md  Hazard analysis (ISO 26262-3)
-│   ├── OPENCHAIN_COMPLIANCE.md  ISO/IEC 5230 and ISO/IEC 18974
-│   └── NIST_CSF_Mapping.md  NIST Cybersecurity Framework 2.0
-├── cmake/                   Toolchain file for the Cortex-A53
-├── sbom/                    SPDX 2.3 bill of materials
-├── tools/generate_sbom.py   Writes and checks the bill of materials
-├── .github/                 CI, CodeQL, release, Dependabot, template
-├── CHANGELOG.md · CONTRIBUTING.md · SECURITY.md · NOTICE · LICENSE
-```
 
----
+## Support and security
 
-## Security
-
-Please report vulnerabilities in private, see [SECURITY.md](SECURITY.md). The agent has no
-third-party dependency besides the C and C++ standard library and the Linux kernel;
-GoogleTest is used by the tests only.
-
----
-
-## Support
-
-| Subject | Way |
-|---------|-----|
+| Subject | Contact |
+|---|---|
 | Question, defect, proposal | [Issues](https://github.com/norxs-tech/automotive-idps-agent/issues) |
-| Vulnerability | In private to security@norxs.com, see [SECURITY.md](SECURITY.md) |
+| Vulnerability | security@norxs.com, in private. See [SECURITY.md](SECURITY.md) |
 | License, integration, work products | contact@norxs.com |
 
 [CONTRIBUTING.md](CONTRIBUTING.md) describes the rules for changes.
 
----
+## License
 
-## License and Commercial Use
+[norxs Reference Implementation License v1.0](LICENSE). The source can be read and evaluated;
+use in a product requires a [commercial license](https://www.norxs.com/licensing).
 
-This reference implementation is published under the
-[norxs Reference Implementation License v1.0](LICENSE). Commercial use requires a separate license
-agreement, see [licensing](https://www.norxs.com/licensing).
+norxs supplies the license together with the work that a vehicle programme needs:
+a policy derived from the communication design of the vehicle, connection to AUTOSAR DLT and to
+the monitoring of the fleet, ISO/SAE 21434 and UN R155 work products, integration and
+maintenance.
 
-norxs Technology LLC offers:
-
-- Source rights for use in products
-- A policy derived from the communication design of the vehicle
-- Connection to AUTOSAR DLT and to the monitoring of the vehicle fleet
-- UN R155 / ISO/SAE 21434 cybersecurity work products
-- ISO 26262 safety work products (FMEA, FTA, DFA)
-- Long-term engineering support and maintenance
-
-**Contact:** [www.norxs.com](https://www.norxs.com/) · contact@norxs.com
-
----
-
-## Standards
-
-AUTOSAR C++14 · AUTOSAR SOME/IP · AUTOSAR E2E Profile 4 · ISO/SAE 21434 · UN R155 · ISO 26262 · SPDX 2.3
-
----
-
-*(c) 2026 norxs Technology LLC. All rights reserved.*
+(c) 2026 norxs Technology LLC

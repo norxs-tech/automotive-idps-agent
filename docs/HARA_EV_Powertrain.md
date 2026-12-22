@@ -1,12 +1,10 @@
-# Hazard Analysis and Risk Assessment — norxs automotive-idps-agent
+# Hazard Analysis and Risk Assessment: norxs automotive-idps-agent
 
 **Revision:** 2.0.0
 **Date:** 2026-12-22
 **Method:** ISO 26262-3:2018, hazard analysis and risk assessment
 **Related:** [TARA_EV_Powertrain.md](TARA_EV_Powertrain.md)
 **(c) 2026 norxs Technology LLC. All rights reserved.**
-
----
 
 ## 1. Scope
 
@@ -21,8 +19,6 @@ for its impact rating from here.
 Vehicle, driving situations and receivers are not known in this repository. The ratings are
 qualitative ratings of the authors for a passenger car. A vehicle project repeats the
 analysis for its own item.
-
----
 
 ## 2. Hazards
 
@@ -49,8 +45,6 @@ Reasons for the classes:
 Revision 1 gave ASIL D for H2 and H4 and ASIL C for H3. The table of the standard gives C
 and A for the classes above.
 
----
-
 ## 3. Safety Goals
 
 | ID | Goal | Hazard | ASIL |
@@ -59,8 +53,6 @@ and A for the classes above.
 | **SG-2** | The inverter detects missing and outdated torque requests and goes into a defined state | H2, H5 | C |
 | **SG-3** | Control units of the zone keep their time limits under a high load of service discovery messages | H3 | A |
 | **SG-4** | The inverter does not carry out a corrupted torque request | H4 | C |
-
----
 
 ## 4. Contribution of the Agent
 
@@ -73,8 +65,6 @@ and A for the classes above.
 
 The agent is an additional barrier. It does not replace a safety mechanism of a receiver, and
 no safety goal may depend on it alone.
-
----
 
 ## 5. Requirements for the Agent
 
@@ -90,8 +80,6 @@ no safety goal may depend on it alone.
 The limit of SR-2 lies ten percent above the nominal 1,000 requests per second. A limit of
 exactly 1,000 would refuse correct requests at the border of two windows.
 
----
-
 ## 6. Assumptions of Use
 
 | ID | Assumption |
@@ -102,6 +90,4 @@ exactly 1,000 would refuse correct requests at the border of two windows.
 | **AoU-4** | Delay and jitter of the in-line mode are measured on the target and fit into the time budget of the functions |
 | **AoU-5** | The agent runs in a Linux process. If a project assigns an ASIL to it, the project shows freedom from interference and the integrity of the operating system |
 
----
-
-*(c) 2026 norxs Technology LLC. All rights reserved.*
+(c) 2026 norxs Technology LLC

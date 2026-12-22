@@ -8,8 +8,6 @@ This policy covers the automotive-idps-agent reference implementation. It follow
 [`docs/OPENCHAIN_COMPLIANCE.md`](docs/OPENCHAIN_COMPLIANCE.md) and
 [`docs/NIST_CSF_Mapping.md`](docs/NIST_CSF_Mapping.md).
 
----
-
 ## Supported Versions
 
 | Version | Supported |
@@ -17,15 +15,13 @@ This policy covers the automotive-idps-agent reference implementation. It follow
 | 2.0.x   | Yes |
 | 1.x     | No. Please update: these versions did not inspect live traffic, see [CHANGELOG.md](CHANGELOG.md) |
 
----
-
 ## Reporting a Vulnerability
 
 If you discover a security vulnerability in this repository, please report it
-**privately** — do not open a public GitHub issue.
+**privately**. Please do not open a public issue.
 
 - **Email:** security@norxs.com (subject line: `[SECURITY] automotive-idps-agent`)
-- **Web:** https://www.norxs.com/ — contact form (select security topic)
+- **Web:** https://www.norxs.com/, contact form (select security topic)
 
 Please include:
 
@@ -44,8 +40,6 @@ Please include:
 | Fix for medium and low severity | within 90 days |
 | Coordinated disclosure | after fix is released, credit given unless anonymity requested |
 
----
-
 ## Scope Notes for This Reference Implementation
 
 The following properties are known and documented in the README under "Status and
@@ -61,8 +55,6 @@ A way to get a SOME/IP message past the inspection unnoticed, to stop or to take
 agent with a frame, to forward a frame that has been refused, or to make the agent refuse the
 messages of the real sender is in scope and very welcome.
 
----
-
 ## Security Verification Applied to This Repository
 
 - AddressSanitizer and UndefinedBehaviorSanitizer on all tests, with GCC and Clang
@@ -72,6 +64,4 @@ messages of the real sender is in scope and very welcome.
 - Scan for heap allocation, exceptions and dynamic containers
 - Actions of the workflows pinned to a commit
 
----
-
-*(c) 2026 norxs Technology LLC. All rights reserved.*
+(c) 2026 norxs Technology LLC

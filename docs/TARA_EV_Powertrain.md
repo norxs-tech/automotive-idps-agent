@@ -1,12 +1,10 @@
-# Threat Analysis and Risk Assessment — norxs automotive-idps-agent
+# Threat Analysis and Risk Assessment: norxs automotive-idps-agent
 
 **Revision:** 2.0.0
 **Date:** 2026-12-22
 **Method:** ISO/SAE 21434:2021, clause 15
 **Related:** [HARA_EV_Powertrain.md](HARA_EV_Powertrain.md)
 **(c) 2026 norxs Technology LLC. All rights reserved.**
-
----
 
 ## 1. Scope
 
@@ -31,8 +29,6 @@ Can send and read frames in the zone, for example through a manipulated control 
 device at a diagnostic connector. Does not control the vehicle control unit, the switch or
 the gateway unless a threat says so.
 
----
-
 ## 2. Threat Scenarios
 
 | ID | Threat | Assets | Impact | Feasibility | Treatment |
@@ -48,8 +44,6 @@ the gateway unless a threat says so.
 | **T-09** | High load: the agent loses frames before the inspection | A-06 | major | medium | reduce, CM-08; see section 4 |
 | **T-10** | A process with root rights on the gateway changes or stops the agent | A-05, A-06 | severe | low | transfer to the platform, see section 4 |
 
----
-
 ## 3. Countermeasures
 
 | ID | Countermeasure | Code | Tests |
@@ -63,8 +57,6 @@ the gateway unless a threat says so.
 | **CM-07** | The agent gives up all capabilities before it reads the first frame. The service runs as a user of its own with a restricted file system and set of system calls | `dropPrivileges()`, `deploy/` | integration test and CI step for the service |
 | **CM-08** | The kernel counts lost frames, and the agent reports them once per second. The number of frames per round is limited, so that one interface cannot block the other | `IdpsAgent` | code review |
 
----
-
 ## 4. Residual Risk
 
 | Threat | Residual risk |
@@ -77,8 +69,6 @@ the gateway unless a threat says so.
 | T-10 | Whoever has root rights on the gateway can replace the agent. Secure boot, verified file systems and mandatory access control belong to the platform |
 | all | In monitoring mode the violation is recorded after the frame has reached its receiver |
 
----
-
 ## 5. Cybersecurity Goals
 
 | Goal | Text | Threats |
@@ -90,8 +80,6 @@ the gateway unless a threat says so.
 | **CG-05** | Violations are recorded, also during a flood | T-07 |
 | **CG-06** | The agent adds no new way into the gateway | T-08 |
 
----
-
 ## 6. UN R155
 
 UN R155 asks the manufacturer to detect and to answer attacks on its vehicles and to monitor
@@ -102,6 +90,4 @@ system of the manufacturer.
 
 Paragraph numbers are not given, because this repository is not evidence for a type approval.
 
----
-
-*(c) 2026 norxs Technology LLC. All rights reserved.*
+(c) 2026 norxs Technology LLC

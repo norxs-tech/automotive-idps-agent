@@ -11,10 +11,10 @@ THIRD-PARTY COMPONENTS
 The shipped runtime (idps_core, idps_agent, automotive-idps-agent daemon)
 contains NO third-party source code. It depends only on:
 
-  - The C++14 standard library — provided by
+  - The C++14 standard library: provided by
     the platform toolchain (GNU libstdc++, GPL-3.0-with-GCC-exception, or
     LLVM libc++, Apache-2.0 WITH LLVM-exception). Linked, not distributed.
-  - The C library and the packet sockets of Linux (AF_PACKET) — provided by the
+  - The C library and the packet sockets of Linux (AF_PACKET), provided by the
     target platform (e.g. glibc, LGPL-2.1-or-later). Linked, not distributed.
 
 --------------------------------------------------------------------------------

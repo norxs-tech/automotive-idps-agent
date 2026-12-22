@@ -27,7 +27,7 @@ set(CMAKE_STRIP        aarch64-linux-gnu-strip)
 # ── Cortex-A53 specific flags ─────────────────────────────────────────────────
 # -march=armv8-a          : ARMv8-A ISA (S32G uses Cortex-A53 r0p4)
 # -mtune=cortex-a53       : Pipeline tuning for A53 in-order microarch
-# NOTE: -mfpu/-mfloat-abi removed — they are AArch32-only flags rejected by aarch64-linux-gnu.
+# NOTE: -mfpu/-mfloat-abi removed, they are AArch32-only flags rejected by aarch64-linux-gnu.
 # On AArch64 NEON/FP is mandated by the architecture and selected via -march.
 set(CMAKE_C_FLAGS_INIT   "-march=armv8-a -mtune=cortex-a53 ")
 set(CMAKE_CXX_FLAGS_INIT "-march=armv8-a -mtune=cortex-a53 ")

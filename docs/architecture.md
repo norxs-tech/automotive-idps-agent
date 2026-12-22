@@ -1,10 +1,8 @@
-# Architecture — norxs automotive-idps-agent
+# Architecture: norxs automotive-idps-agent
 
 **Revision:** 2.0.0
 **Date:** 2026-12-22
 **(c) 2026 norxs Technology LLC. All rights reserved.**
-
----
 
 ## 1. Principles
 
@@ -18,8 +16,6 @@
 - **What cannot be inspected is not accepted.** On a SOME/IP port, a message that the agent
   cannot read is a violation. The same holds for every IP fragment, because its ports are
   missing or incomplete.
-
----
 
 ## 2. Dependencies
 
@@ -36,8 +32,6 @@ main
            │    └── E2eProfile4
            └── ActionEngine
 ```
-
----
 
 ## 3. From the Frame to the Verdict
 
@@ -68,8 +62,6 @@ other service
 The sender comes first. A foreign request therefore neither moves the counter of the E2E
 check nor uses up the number of permitted requests.
 
----
-
 ## 4. E2E Profile 4
 
 The header has 12 bytes and stands behind the SOME/IP header. It protects the message from
@@ -86,8 +78,6 @@ The reference of the counter follows accepted messages only. It expires when a w
 second passes without an accepted message, so that a restarted sender is accepted again. An
 attacker cannot trigger this while the real sender is active.
 
----
-
 ## 5. Records and Log
 
 One record holds a kind of violation: source address, client ID, service, method and reason,
@@ -97,8 +87,6 @@ all are in use, the oldest gives way, and `overwrittenRecords()` counts it.
 The first occurrence is written to the log at once, with at most 32 such messages per
 second. Further occurrences appear in one summary per record and second. A flood of the same
 message therefore makes one line per second.
-
----
 
 ## 6. Linux Part
 
@@ -131,8 +119,6 @@ start the process gives up all capabilities and sets `no_new_privs`. The unit in
 runs it as a user of its own, with a read-only file system and a restricted set of system
 calls.
 
----
-
 ## 7. Memory
 
 | Item | Size |
@@ -141,8 +127,6 @@ calls.
 | Program for AArch64, GCC 12.2, `-O3` | 23,859 bytes (code, constants and data) |
 | Records | 768 bytes |
 | Largest stack frame | 400 bytes (`main`), 176 bytes for the inspection of a frame |
-
----
 
 ## 8. Integration
 
@@ -164,6 +148,4 @@ calls.
 5. Limit rates and bind addresses to ports in the switch as well. The agent is an additional
    barrier behind the switch.
 
----
-
-*(c) 2026 norxs Technology LLC. All rights reserved.*
+(c) 2026 norxs Technology LLC
