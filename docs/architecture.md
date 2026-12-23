@@ -1,7 +1,7 @@
 # Architecture: norxs automotive-idps-agent
 
-**Revision:** 2.0.0
-**Date:** 2026-12-22
+**Revision:** 2.1.1
+**Date:** 2026-12-24
 **(c) 2026 norxs Technology LLC. All rights reserved.**
 
 ## 1. Principles

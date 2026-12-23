@@ -2,10 +2,10 @@
   "spdxVersion": "SPDX-2.3",
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
-  "name": "automotive-idps-agent-2.0.0",
-  "documentNamespace": "https://norxs.com/spdx/automotive-idps-agent-2.0.0",
+  "name": "automotive-idps-agent-2.1.1",
+  "documentNamespace": "https://norxs.com/spdx/automotive-idps-agent-2.1.1",
   "creationInfo": {
-    "created": "2026-12-22T11:12:09Z",
+    "created": "2026-12-23T23:21:37Z",
     "creators": [
       "Organization: norxs Technology LLC",
       "Tool: tools/generate_sbom.py"
@@ -26,12 +26,12 @@
     {
       "name": "automotive-idps-agent",
       "SPDXID": "SPDXRef-Package-automotive-idps-agent",
-      "versionInfo": "2.0.0",
+      "versionInfo": "2.1.1",
       "supplier": "Organization: norxs Technology LLC",
       "downloadLocation": "https://github.com/norxs-tech/automotive-idps-agent",
       "filesAnalyzed": true,
       "packageVerificationCode": {
-        "packageVerificationCodeValue": "0c7eba6abe3f77cbe53b04fa0dffdf620b4104ff"
+        "packageVerificationCodeValue": "209e088a818640eb5f243e918823f42e4ec9a2ef"
       },
       "licenseConcluded": "LicenseRef-norxs-RI-1.0",
       "licenseDeclared": "LicenseRef-norxs-RI-1.0",
@@ -91,11 +91,11 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "6dc788f8d1f2ea291c47ab137002d5a000758d49"
+          "checksumValue": "c9ddc7e9d74d6d8117a8c12c83f86356872943a7"
         },
         {
           "algorithm": "SHA256",
-          "checksumValue": "40b0e1def5b7ead05cc2ee19ae8421cbf6ccff097c592e5a5afeb32c34ab3db5"
+          "checksumValue": "a1bcfb392bf7a920274e6bb41502ed4978f80442f40f6152a2d2cc6480553703"
         }
       ],
       "licenseConcluded": "LicenseRef-norxs-RI-1.0",

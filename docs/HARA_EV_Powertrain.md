@@ -1,7 +1,7 @@
 # Hazard Analysis and Risk Assessment: norxs automotive-idps-agent
 
-**Revision:** 2.0.0
-**Date:** 2026-12-22
+**Revision:** 2.1.1
+**Date:** 2026-12-24
 **Method:** ISO 26262-3:2018, hazard analysis and risk assessment
 **Related:** [TARA_EV_Powertrain.md](TARA_EV_Powertrain.md)
 **(c) 2026 norxs Technology LLC. All rights reserved.**

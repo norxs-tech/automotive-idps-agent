@@ -2,7 +2,7 @@
 # (c) 2026 norxs Technology LLC. All rights reserved.
 cmake_minimum_required(VERSION 3.20)
 project(automotive-idps-agent
-        VERSION 2.0.0
+        VERSION 2.1.1
         DESCRIPTION "SOME/IP intrusion detection and prevention for a zonal gateway"
         LANGUAGES CXX)
 

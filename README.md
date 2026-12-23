@@ -8,7 +8,7 @@ A reference implementation by [norxs Technology LLC](https://www.norxs.com/).
 
 | | |
 |---|---|
-| **Version** | 2.0.0 · [Releases](https://github.com/norxs-tech/automotive-idps-agent/releases) · [Changes](CHANGELOG.md) |
+| **Version** | 2.1.1 · [Releases](https://github.com/norxs-tech/automotive-idps-agent/releases) · [Changes](CHANGELOG.md) |
 | **Language** | C++14, AUTOSAR C++14 guidelines |
 | **Target** | Linux on a Cortex-A53, for example the NXP S32G |
 | **Designed for** | ISO/SAE 21434, UN R155 |
@@ -229,7 +229,7 @@ of its origin. To check a download:
 
 ```bash
 sha256sum --check SHA256SUMS
-gh attestation verify automotive-idps-agent-2.0.0.tar.gz --repo norxs-tech/automotive-idps-agent
+gh attestation verify automotive-idps-agent-2.1.1.tar.gz --repo norxs-tech/automotive-idps-agent
 ```
 
 ## Support and security

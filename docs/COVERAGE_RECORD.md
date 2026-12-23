@@ -4,7 +4,7 @@
 **Scope:** the modules with unit tests: `ActionEngine`, `E2eProfile4`, `EthernetDecoder`,
 `FrameInspector`, `RuleEngine`, `RxRing`, `SomeIpDissector`
 
-| Decisions | Version 2.0.0 | Now |
+| Decisions | Version 2.0.0 | Version 2.1.1 |
 |---|---:|---:|
 | With several conditions: conditions with MC/DC | 80 of 81 | **81 of 81** |
 | With one condition: true and false | 57 of 62 | **60 of 62** |

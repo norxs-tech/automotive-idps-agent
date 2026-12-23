@@ -3,7 +3,7 @@
 All notable changes are listed here. The versions follow
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [2.1.1] - 2026-12-24
 
 ### Added
 
@@ -11,6 +11,13 @@ All notable changes are listed here. The versions follow
   MC/DC, and tests of the three counters at their largest value.
 - `tools/check_mcdc.py` and the CI job `mcdc`: MC/DC with GCC 14, open decisions in
   `docs/COVERAGE_RECORD.md`.
+
+### Changed
+
+- Terms for contributions in `CONTRIBUTING.md`: norxs may also pass contributions on under other
+  terms, including those of a commercial license.
+- `NOTICE`: trademarks, and the rights of others that the license does not cover.
+- The release workflow can also be started by hand; it then creates the tag of the version.
 
 ## [2.0.0] - 2026-12-22
 

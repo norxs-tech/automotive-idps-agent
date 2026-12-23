@@ -1,7 +1,7 @@
 # Threat Analysis and Risk Assessment: norxs automotive-idps-agent
 
-**Revision:** 2.0.0
-**Date:** 2026-12-22
+**Revision:** 2.1.1
+**Date:** 2026-12-24
 **Method:** ISO/SAE 21434:2021, clause 15
 **Related:** [HARA_EV_Powertrain.md](HARA_EV_Powertrain.md)
 **(c) 2026 norxs Technology LLC. All rights reserved.**
