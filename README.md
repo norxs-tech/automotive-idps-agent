@@ -42,8 +42,9 @@ listed under [Status and limitations](#status-and-limitations).
 
 | Check | Result |
 |-------|--------|
-| Unit tests (GoogleTest, ASan and UBSan, GCC and Clang) | **60 of 60 passed** |
-| Coverage of the modules that run without a socket | **99.8 % lines / 100 % functions / 98.1 % branches** (gcovr) |
+| Unit tests (GoogleTest, ASan and UBSan, GCC and Clang) | **62 of 62 passed** |
+| Coverage of the modules that run without a socket | **99.8 % lines / 100 % functions / 99.4 % branches** (gcovr) |
+| MC/DC of these modules | **81 of 81** conditions in decisions with several conditions; of the decisions with one condition, 60 of 62 have been true and false. The [coverage record](docs/COVERAGE_RECORD.md) gives the reason for the others |
 | Mutation check: deliberate errors in the seven tested modules | 77 of 79 found by the tests; the other two change a counter only after 2³² events |
 | E2E Profile 4 | example values of the AUTOSAR specification R22-11 and the check value of the CRC |
 | Agent on virtual interfaces in three network namespaces, both modes, with and without sanitizers | runs in CI |
@@ -124,7 +125,7 @@ replaces them.
   loss once per second.
 - **Logs** go to standard output with the priority prefixes of journald. A connection to
   AUTOSAR DLT or to a security operations centre is part of the integration.
-- Coverage is measured as line, function and branch coverage. MC/DC has not been measured.
+- Coverage and MC/DC are measured on the host with tools that are not qualified.
   The analyses in `docs/` cover the example; they do not replace the analyses of a vehicle
   project. There is no safety case and no certification for this code.
 
@@ -215,6 +216,7 @@ inspector.tickSecond();
 | [Architecture](docs/architecture.md) | Structure, decisions, memory, integration |
 | [Threat analysis](docs/TARA_EV_Powertrain.md) | ISO/SAE 21434, clause 15 |
 | [Hazard analysis](docs/HARA_EV_Powertrain.md) | ISO 26262-3 |
+| [Coverage record](docs/COVERAGE_RECORD.md) | MC/DC, open decisions and their reasons |
 | [ISO/IEC 5230, ISO/IEC 18974](docs/OPENCHAIN_COMPLIANCE.md) | License compliance and security assurance |
 | [NIST CSF 2.0](docs/NIST_CSF_Mapping.md) | Mapping to the framework |
 | [Changelog](CHANGELOG.md) | Changes of every version |

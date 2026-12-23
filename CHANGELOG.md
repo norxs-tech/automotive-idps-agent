@@ -3,6 +3,15 @@
 All notable changes are listed here. The versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Test of an offset behind the end of a block in the receive ring, the condition that did not have
+  MC/DC, and tests of the three counters at their largest value.
+- `tools/check_mcdc.py` and the CI job `mcdc`: MC/DC with GCC 14, open decisions in
+  `docs/COVERAGE_RECORD.md`.
+
 ## [2.0.0] - 2026-12-22
 
 The interfaces and the behaviour have changed.

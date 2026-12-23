@@ -49,7 +49,8 @@ Functions of the operating system belong into the Linux part (`PacketCapture`,
 
 - Every change of the behaviour comes with a test that fails without the change.
 - Coverage of the portable modules and of `RxRing`: at least 95 % of the lines and 90 % of
-  the branches. CI checks both.
+  the branches, and MC/DC for every condition that is not listed in `docs/COVERAGE_RECORD.md`
+  (`python3 tools/check_mcdc.py`). CI checks all of them.
 - A new input format extends `tests/fuzz_inspector.cpp` where it is not reached yet.
 - A change of sockets, main loop or privileges extends `tests/integration/test_agent.py`.
 

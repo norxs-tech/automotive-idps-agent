@@ -13,11 +13,20 @@
 #include "ActionEngine.hpp"
 #include "test_frames.hpp"
 
+#include "private_member.hpp"
+
 #include <gtest/gtest.h>
 #include <string>
 #include <vector>
 
 using namespace norxs::idps;
+
+struct Overwritten
+{
+    using Type = uint32_t ActionEngine::*;
+    friend Type memberOf(Overwritten) noexcept;
+};
+template struct ExposeMember<Overwritten, &ActionEngine::m_overwritten>;
 
 namespace {
 
@@ -103,6 +112,25 @@ TEST_F(ActionEngineTest, FloodOfOneKindIsOneRecordAndOneMessagePerSecond)
     EXPECT_NE(g_log[1].find("count=10000"), std::string::npos);
     actions.tickSecond();
     EXPECT_EQ(g_log.size(), 2U);
+}
+
+TEST_F(ActionEngineTest, CountersStopAtTheirLargestValue)
+{
+    ActionEngine actions(nullptr, false);
+    (void)actions.process(kCaller, header(7U), 1U, 0U);
+    const_cast<AlertRecord&>(actions.records()[0]).count = UINT32_MAX - 1U;
+    for (uint32_t i = 1U; i <= 3U; ++i)
+    {
+        (void)actions.process(kCaller, header(7U), 1U, i);
+        EXPECT_EQ(actions.records()[0].count, UINT32_MAX);
+        EXPECT_EQ(actions.records()[0].lastMs, i);
+    }
+    actions.*memberOf(Overwritten{}) = UINT32_MAX - 1U;
+    for (uint16_t i = 0U; i < (kAlertLogCapacity + 3U); ++i)
+    {
+        (void)actions.process(kCaller, header(static_cast<uint16_t>(100U + i)), 1U, 0U);
+    }
+    EXPECT_EQ(actions.overwrittenRecords(), UINT32_MAX);
 }
 
 TEST_F(ActionEngineTest, EveryPartOfTheSignatureMakesARecord)

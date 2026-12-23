@@ -170,6 +170,16 @@ TEST_F(RxRingTest, OffsetsOutsideTheBlockAreNotFollowed)
     fill(0U, {1U});
     desc(0U)->hdr.bh1.offset_to_first_pkt = kBlock - 8U;
     EXPECT_EQ(damaged(), 1U);
+    // Behind the end of the block, where the next block begins
+    fill(1U, {1U});
+    desc(1U)->hdr.bh1.offset_to_first_pkt = kBlock + 48U;
+    EXPECT_EQ(damaged(), 1U);
+    fill(2U, {1U});
+    packet(2U, 48U)->tp_mac     = kBlock;
+    packet(2U, 48U)->tp_snaplen = 0U;
+    EXPECT_EQ(damaged(), 1U);
+    fill(0U, {});
+    EXPECT_EQ(damaged(), 0U);
     fill(1U, {1U});
     packet(1U, 48U)->tp_snaplen = kBlock;
     EXPECT_EQ(damaged(), 1U);

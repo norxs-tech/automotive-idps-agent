@@ -11,11 +11,19 @@
  */
 
 #include "RuleEngine.hpp"
+#include "private_member.hpp"
 #include "test_frames.hpp"
 
 #include <gtest/gtest.h>
 
 using namespace norxs::idps;
+
+struct ServiceDiscoveryCount
+{
+    using Type = uint32_t RuleEngine::*;
+    friend Type memberOf(ServiceDiscoveryCount) noexcept;
+};
+template struct ExposeMember<ServiceDiscoveryCount, &RuleEngine::m_sdCount>;
 
 namespace {
 
@@ -165,6 +173,23 @@ TEST(RuleEngine, ServiceDiscoveryFlood)
         ASSERT_EQ(evaluate(rules, m.bytes(), i), ViolationReason::kNone);
     }
     EXPECT_EQ(evaluate(rules, m.bytes(), 0U), ViolationReason::kSomeIpSdFlood);
+    rules.tickSecond();
+    EXPECT_EQ(evaluate(rules, m.bytes(), 0U), ViolationReason::kNone);
+}
+
+TEST(RuleEngine, ALongFloodDoesNotStartAgainAtZero)
+{
+    RuleEngine    rules;
+    test::Message m;
+    m.service = kSomeIpSdServiceId;
+    m.method  = 0x8100U;
+    m.type    = 0x02U;
+
+    rules.*memberOf(ServiceDiscoveryCount{}) = UINT32_MAX - 1U;
+    for (uint32_t i = 0U; i < 3U; ++i)
+    {
+        EXPECT_EQ(evaluate(rules, m.bytes(), i), ViolationReason::kSomeIpSdFlood);
+    }
     rules.tickSecond();
     EXPECT_EQ(evaluate(rules, m.bytes(), 0U), ViolationReason::kNone);
 }
