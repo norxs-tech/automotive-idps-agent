@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="976" height="474" viewBox="0 0 976 474" role="img" aria-labelledby="t d">
+<title id="t">Structure of the IDPS agent</title>
+<desc id="d">A frame from interface A passes capture, Ethernet decoder, SOME/IP dissector and rule engine. Accepted frames go on to interface B, violations go to the action engine, which keeps records and writes the log.</desc>
+<style>
+.bg{fill:#fff;stroke:#dde2e9}
+.m-t{font:500 14.5px 'IBM Plex Sans','Segoe UI',Roboto,Helvetica,Arial,sans-serif;fill:#10151f}.m-s{font:500 11px 'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;letter-spacing:.02em;fill:#4a5568}
+.m-l{font:500 11px 'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;letter-spacing:.04em;fill:#4a5568}.m-l--signal,.m-l--dash{fill:#0869c9}.m-l--safe{fill:#c8261c}
+.m-c{font:500 11px 'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;letter-spacing:.06em;fill:#4a5568}
+.m-b{fill:#fff;stroke:#c3cbd6;stroke-width:1.3}.m-ours{stroke:#0869c9;stroke-width:1.6}.m-ink{stroke:#10151f}.m-soft{fill:#f6f7f9}.m-red{stroke:#c8261c}
+.m-frame{fill:#f6f7f9;stroke:#c3cbd6;stroke-width:1.2;stroke-dasharray:6 5}.m-bus{fill:#10151f}.m-rule{fill:none;stroke:#dde2e9}
+.m-k{fill:none;stroke:#4a5568;stroke-width:1.5}.m-k--signal{stroke:#0869c9}.m-k--net{stroke:#8f9aab}
+.m-k--dash{stroke:#0869c9;stroke-dasharray:2 5;stroke-linecap:round;stroke-width:2}.m-k--safe{stroke:#c8261c}
+.m-mq{fill:#0869c9}.m-mn{fill:#8f9aab}.m-mr{fill:#c8261c}.m-mp{fill:#10151f}
+.h{font:600 15px 'IBM Plex Sans','Segoe UI',Roboto,Helvetica,Arial,sans-serif;fill:#10151f}.p{font:400 13px 'IBM Plex Sans','Segoe UI',Roboto,Helvetica,Arial,sans-serif;fill:#4a5568}.v{font:500 12px 'IBM Plex Sans','Segoe UI',Roboto,Helvetica,Arial,sans-serif;fill:#10151f}
+</style>
+<rect class="bg" x=".5" y=".5" width="975" height="473" rx="6"/>
+<g transform="translate(28 28)">
+<defs>
+<marker id="f-power" viewBox="0 0 8 8" refX="7.6" refY="4" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+<path class="m-mp" d="M0 0.4 L8 4 L0 7.6 Z"/></marker>
+<marker id="f-signal" viewBox="0 0 8 8" refX="7.6" refY="4" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+<path class="m-mq" d="M0 0.4 L8 4 L0 7.6 Z"/></marker>
+<marker id="f-net" viewBox="0 0 8 8" refX="7.6" refY="4" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+<path class="m-mn" d="M0 0.4 L8 4 L0 7.6 Z"/></marker>
+<marker id="f-dash" viewBox="0 0 8 8" refX="7.6" refY="4" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+<path class="m-mq" d="M0 0.4 L8 4 L0 7.6 Z"/></marker>
+<marker id="f-safe" viewBox="0 0 8 8" refX="7.6" refY="4" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+<path class="m-mr" d="M0 0.4 L8 4 L0 7.6 Z"/></marker></defs>
+<rect class="m-frame" x="190" y="100" width="560" height="268"/>
+<text class="m-c" x="204" y="122">idps_core · portable, no operating system</text>
+<path class="m-k m-k--net" d="M65 70 V138" marker-end="url(#f-net)"/>
+<path class="m-k m-k--signal" d="M150 176 H210" marker-end="url(#f-signal)"/>
+<path class="m-k m-k--signal" d="M360 176 H385" marker-end="url(#f-signal)"/>
+<path class="m-k m-k--signal" d="M535 176 H560" marker-end="url(#f-signal)"/>
+<path class="m-k m-k--net" d="M710 176 H770" marker-end="url(#f-net)"/>
+<path class="m-k m-k--net" d="M855.05 138 V70" marker-end="url(#f-net)"/>
+<path class="m-k m-k--safe" d="M666.95 214 V278" marker-end="url(#f-safe)"/>
+<path class="m-k m-k--signal" d="M535 297.8 H579.95 V214" marker-end="url(#f-signal)"/>
+<path class="m-k m-k--net" d="M734 311 H770" marker-end="url(#f-net)"/>
+<rect class="m-b" x="0" y="10" width="130" height="60"/>
+<text class="m-t" x="65" y="45" text-anchor="middle">Interface A</text>
+<rect class="m-b" x="790" y="10" width="130" height="60"/>
+<text class="m-t" x="855" y="45" text-anchor="middle">Interface B</text>
+<rect class="m-b m-ours" x="0" y="138" width="150" height="76"/>
+<text class="m-t" x="75" y="165" text-anchor="middle">PacketCapture</text>
+<text class="m-s" x="75" y="182" text-anchor="middle">AF_PACKET,</text>
+<text class="m-s" x="75" y="197" text-anchor="middle">TPACKET_V3</text>
+<rect class="m-b m-ours" x="210" y="138" width="150" height="76"/>
+<text class="m-t" x="285" y="165" text-anchor="middle">EthernetDecoder</text>
+<text class="m-s" x="285" y="182" text-anchor="middle">VLAN, IPv4, IPv6,</text>
+<text class="m-s" x="285" y="197" text-anchor="middle">UDP, TCP</text>
+<rect class="m-b m-ours" x="385" y="138" width="150" height="76"/>
+<text class="m-t" x="460" y="172.5" text-anchor="middle">SomeIpDissector</text>
+<text class="m-s" x="460" y="189.5" text-anchor="middle">every message</text>
+<rect class="m-b m-ours" x="560" y="138" width="150" height="76"/>
+<text class="m-t" x="635" y="172.5" text-anchor="middle">RuleEngine</text>
+<text class="m-s" x="635" y="189.5" text-anchor="middle">sender, E2E, rate</text>
+<rect class="m-b m-soft" x="385" y="278" width="150" height="66"/>
+<text class="m-t" x="460" y="307.5" text-anchor="middle">Policy</text>
+<text class="m-s" x="460" y="324.5" text-anchor="middle">constants</text>
+<rect class="m-b m-ours" x="600" y="278" width="134" height="66"/>
+<text class="m-t" x="667" y="307.5" text-anchor="middle">ActionEngine</text>
+<text class="m-s" x="667" y="324.5" text-anchor="middle">records, log</text>
+<rect class="m-b m-ours" x="770" y="138" width="150" height="76"/>
+<text class="m-t" x="845" y="172.5" text-anchor="middle">FrameTransmitter</text>
+<text class="m-s" x="845" y="189.5" text-anchor="middle">in-line mode</text>
+<rect class="m-b" x="770" y="278" width="150" height="66"/>
+<text class="m-t" x="845" y="316" text-anchor="middle">journald</text>
+<path class="m-rule" d="M0 392 H920"/>
+<rect class="m-b m-ours" x="1" y="403" width="22" height="13"/>
+<text class="m-c" x="32" y="414">Implemented here</text>
+<path class="m-k m-k--signal" d="M194.128 410 H220.128"/>
+<text class="m-c" x="229.128" y="414">Inspection</text>
+<path class="m-k m-k--net" d="M343.208 410 H369.208"/>
+<text class="m-c" x="378.208" y="414">Accepted frames, log</text>
+<path class="m-k m-k--safe" d="M572.368 410 H598.368"/>
+<text class="m-c" x="607.368" y="414">Violation</text>
+</g>
+</svg>
